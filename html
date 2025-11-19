@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pemilihan Suara Modern</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+  <style>
+    .card { @apply bg-white shadow-xl rounded-2xl p-8; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body class="bg-gray-100 flex justify-center items-center min-h-screen p-4">
+  <div class="w-full max-w-md" id="authContainer">
+    <div class="card" id="registerCard">
+      <h2 class="text-2xl font-bold mb-4 text-center">Registrasi</h2>
+      <input type="text" class="w-full p-3 border rounded mb-3" id="regUser" placeholder="Username" />
+      <input type="password" class="w-full p-3 border rounded mb-3" id="regPass" placeholder="Password" />
+      <button class="w-full bg-blue-600 text-white p-3 rounded" onclick="register()">Daftar</button>
+      <p class="text-center mt-3">Sudah punya akun? <a href="#" onclick="showLogin()" class="text-blue-600">Login</a></p>
+    </div><div class="card hidden" id="loginCard">
+  <h2 class="text-2xl font-bold mb-4 text-center">Login</h2>
+  <input type="text" class="w-full p-3 border rounded mb-3" id="logUser" placeholder="Username" />
+  <input type="password" class="w-full p-3 border rounded mb-3" id="logPass" placeholder="Password" />
+  <button class="w-full bg-green-600 text-white p-3 rounded" onclick="login()">Masuk</button>
+  <p class="text-center mt-3">Belum punya akun? <a href="#" onclick="showRegister()" class="text-green-600">Registrasi</a></p>
+</div>
+
+  </div>  <div class="card hidden w-full max-w-md" id="voteSection">
+    <h2 class="text-2xl font-bold mb-4 text-center">Pemilihan Suara</h2>
+    <select id="candidate" class="w-full p-3 border rounded mb-4">
+      <option value="A">Calon A</option>
+      <option value="B">Calon B</option>
+      <option value="C">Calon C</option>
+    </select>
+    <button class="w-full bg-purple-600 text-white p-3 rounded" onclick="vote()">Kirim Suara</button>
+    <p id="msg" class="text-center mt-3 font-semibold"></p>
+  </div>  <script>
+    const users = JSON.parse(localStorage.getItem('users') || '{}');
+    const votes = JSON.parse(localStorage.getItem('votes') || '{}');
+
+    function showLogin() {
+      document.getElementById('registerCard').classList.add('hidden');
+      document.getElementById('loginCard').classList.remove('hidden');
+    }
+
+    function showRegister() {
+      document.getElementById('loginCard').classList.add('hidden');
+      document.getElementById('registerCard').classList.remove('hidden');
+    }
+
+    function register() {
+      const user = document.getElementById('regUser').value;
+      const pass = document.getElementById('regPass').value;
+      if (!user || !pass) return alert('Lengkapi data!');
+      if (users[user]) return alert('Username sudah dipakai!');
+
+      users[user] = { password: pass, voted: false };
+      localStorage.setItem('users', JSON.stringify(users));
+      alert('Registrasi berhasil!');
+      showLogin();
+    }
+
+    function login() {
+      const user = document.getElementById('logUser').value;
+      const pass = document.getElementById('logPass').value;
+
+      if (users[user] && users[user].password === pass) {
+        if (users[user].voted) return alert('Anda sudah memberikan suara.');
+        localStorage.setItem('currentUser', user);
+        document.getElementById('authContainer').classList.add('hidden');
+        document.getElementById('voteSection').classList.remove('hidden');
+      } else {
+        alert('Login gagal.');
+      }
+    }
+
+    function vote() {
+      const user = localStorage.getItem('currentUser');
+      const pilihan = document.getElementById('candidate').value;
+
+      users[user].voted = true;
+      votes[user] = pilihan;
+
+      localStorage.setItem('users', JSON.stringify(users));
+      localStorage.setItem('votes', JSON.stringify(votes));
+
+      document.getElementById('msg').textContent = `Terima kasih! Anda memilih Calon ${pilihan}.`;
+    }
+  </script></body>
+</html>
